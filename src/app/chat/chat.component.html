@@ -1,0 +1,78 @@
+<div class="chat-container">
+  <!-- Simple Header -->
+  <div class="header">
+    <h1>Chat</h1>
+    <div
+      class="status"
+      [ngClass]="{ online: isConnected, offline: !isConnected }"
+    >
+      {{ isConnected ? "Online" : "Offline" }}
+    </div>
+  </div>
+
+  <!-- Messages Area -->
+  <div class="messages" #messagesContainer>
+    <div *ngIf="messages.length === 0 && !connectionError" class="welcome">
+      <div class="welcome-icon">💬</div>
+      <h2>Start chatting</h2>
+      <p>Send a message to begin the conversation</p>
+    </div>
+
+    <div
+      *ngFor="let message of messages"
+      class="message"
+      [ngClass]="{ sent: message.isUser, received: !message.isUser }"
+    >
+      <div
+        class="message-bubble"
+        [innerHTML]="
+          message.isUser ? message.text : formatResponse(message.text)
+        "
+      ></div>
+      <div class="time">{{ message.timestamp | date : "shortTime" }}</div>
+    </div>
+
+    <div *ngIf="isLoading" class="message received">
+      <div class="message-bubble typing">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Connection Error -->
+  <div *ngIf="connectionError" class="error">
+    <p>{{ connectionError }}</p>
+    <button (click)="retryConnection()">Reconnect</button>
+  </div>
+
+  <!-- Input Area -->
+  <div class="input-area">
+    <div class="input-wrapper">
+      <input
+        type="text"
+        [(ngModel)]="currentMessage"
+        (keyup.enter)="sendMessage()"
+        placeholder="Type a message..."
+        [disabled]="isLoading || !isConnected"
+        class="message-input"
+      />
+      <button
+        (click)="sendMessage()"
+        [disabled]="!currentMessage.trim() || isLoading || !isConnected"
+        class="send-icon"
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" fill="currentColor" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
